@@ -1,3 +1,4 @@
+import keyword
 import logging
 import math
 import re
@@ -174,6 +175,12 @@ class PythonTranslator(Translator):
     @classmethod
     def comment(cls, cmt_str):
         return f'# {cmt_str}'.strip()
+
+    @classmethod
+    def assign(cls, name, str_val):
+        if not isinstance(name, str) or not name.isidentifier() or keyword.iskeyword(name):
+            raise PapermillException(f"Invalid parameter name: {name!r}")
+        return super().assign(name, str_val)
 
     @classmethod
     def codify(cls, parameters, comment='Parameters'):

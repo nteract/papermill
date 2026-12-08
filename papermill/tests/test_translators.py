@@ -58,6 +58,21 @@ def test_translate_codify_python(parameters, expected):
     assert translators.PythonTranslator.codify(parameters) == expected
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "x = __import__('os').system('id')  #",
+        "foo-bar",
+        "123foo",
+        "class",
+        "",
+    ],
+)
+def test_translate_codify_python_rejects_invalid_parameter_names(name):
+    with pytest.raises(PapermillException, match="Invalid parameter name"):
+        translators.PythonTranslator.codify({name: 1})
+
+
 @pytest.mark.parametrize("test_input,expected", [("", '#'), ("foo", '# foo'), ("['best effort']", "# ['best effort']")])
 def test_translate_comment_python(test_input, expected):
     assert translators.PythonTranslator.comment(test_input) == expected
