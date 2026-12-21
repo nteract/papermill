@@ -286,6 +286,17 @@ class RTranslator(Translator):
         return 'TRUE' if val else 'FALSE'
 
     @classmethod
+    def translate_float(cls, val):
+        if math.isfinite(val):
+            return cls.translate_raw_str(val)
+        elif math.isnan(val):
+            return 'NaN'
+        elif val < 0:
+            return '-Inf'
+        else:
+            return 'Inf'
+
+    @classmethod
     def translate_dict(cls, val):
         escaped = ', '.join([f'{cls.translate_str(k)} = {cls.translate(v)}' for k, v in val.items()])
         return f'list({escaped})'
@@ -308,6 +319,17 @@ class RTranslator(Translator):
 
 
 class ScalaTranslator(Translator):
+    @classmethod
+    def translate_float(cls, val):
+        if math.isfinite(val):
+            return cls.translate_raw_str(val)
+        elif math.isnan(val):
+            return 'Double.NaN'
+        elif val < 0:
+            return 'Double.NegativeInfinity'
+        else:
+            return 'Double.PositiveInfinity'
+
     @classmethod
     def translate_int(cls, val):
         strval = cls.translate_raw_str(val)
@@ -338,6 +360,17 @@ class JuliaTranslator(Translator):
     @classmethod
     def translate_none(cls, val):
         return 'nothing'
+
+    @classmethod
+    def translate_float(cls, val):
+        if math.isfinite(val):
+            return cls.translate_raw_str(val)
+        elif math.isnan(val):
+            return 'NaN'
+        elif val < 0:
+            return '-Inf'
+        else:
+            return 'Inf'
 
     @classmethod
     def translate_dict(cls, val):
@@ -402,6 +435,17 @@ class MatlabTranslator(Translator):
 
 class CSharpTranslator(Translator):
     @classmethod
+    def translate_float(cls, val):
+        if math.isfinite(val):
+            return cls.translate_raw_str(val)
+        elif math.isnan(val):
+            return 'double.NaN'
+        elif val < 0:
+            return 'double.NegativeInfinity'
+        else:
+            return 'double.PositiveInfinity'
+
+    @classmethod
     def translate_none(cls, val):
         # Can't figure out how to do this as nullable
         raise NotImplementedError("Option type not implemented for C#.")
@@ -438,6 +482,17 @@ class CSharpTranslator(Translator):
 
 
 class FSharpTranslator(Translator):
+    @classmethod
+    def translate_float(cls, val):
+        if math.isfinite(val):
+            return cls.translate_raw_str(val)
+        elif math.isnan(val):
+            return 'nan'
+        elif val < 0:
+            return '-infinity'
+        else:
+            return 'infinity'
+
     @classmethod
     def translate_none(cls, val):
         return 'None'
