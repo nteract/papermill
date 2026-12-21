@@ -6,8 +6,8 @@ For an interactive example that demonstrates the usage of papermill, click the B
 below:
 
 .. image:: https://mybinder.org/badge.svg
-   :target: https://mybinder.org/v2/gh/nteract/papermill/main?filepath=binder%2Fprocess_highlight_dates.ipynb
-   :alt: launch binder
+   :target: https://mybinder.org/v2/gh/nteract/papermill/main?urlpath=lab/tree/binder/cli-simple/cli_example.ipynb
+   :alt: Launch the CLI example on Binder
 
 Using papermill
 ---------------
