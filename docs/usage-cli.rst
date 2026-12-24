@@ -14,14 +14,12 @@ options:
       notebook, executes the notebook with the specified kernel, and saves the
       output in the destination notebook.
 
-      The NOTEBOOK_PATH and OUTPUT_PATH can now be replaced by `-` representing
-      stdout and stderr, or by the presence of pipe inputs / outputs. Meaning
-      that
+      Use "-" for NOTEBOOK_PATH to read from stdin or for OUTPUT_PATH to write to
+      stdout. If you pipe a notebook into papermill and redirect the output, you
+      can omit both paths. For example, to prepare a notebook without running its
+      cells:
 
-      `<generate input>... | papermill | ...<process output>`
-
-      with `papermill - -` being implied by the pipes will read a notebook from
-      stdin and write it out to stdout.
+      cat original.ipynb | papermill --prepare-only > result.ipynb
 
     Options:
       --help-notebook                 Display parameters information for the given

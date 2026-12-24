@@ -399,6 +399,14 @@ def papermill_cli(papermill_args=None, **kwargs):
     return subprocess.Popen(cmd, **kwargs)
 
 
+def test_pipe_help():
+    result = CliRunner().invoke(papermill, ['--help'])
+    assert result.exit_code == 0
+    help_text = ' '.join(result.output.split())
+    assert 'NOTEBOOK_PATH to read from stdin' in help_text
+    assert 'OUTPUT_PATH to write to stdout' in help_text
+
+
 def papermill_version():
     try:
         proc = papermill_cli(['--version'], stdout=subprocess.PIPE)
