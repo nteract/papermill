@@ -536,3 +536,29 @@ def test_stdout_file(tmpdir):
 
     with open(str(stdout_file)) as fp:
         assert fp.read() == f"{secret}\n"
+
+
+@require_papermill_installed
+@pytest.mark.parametrize('shared', [True, False])
+def test_stdout_stderr_files(tmp_path, notebook, shared):
+    source = tmp_path / 'input.ipynb'
+    output = tmp_path / 'output.ipynb'
+    log = tmp_path / 'notebook.log'
+    errors = log if shared else tmp_path / 'errors.log'
+    log.write_text('old output\n')
+    notebook.cells.extend(
+        [
+            nbformat.v4.new_code_cell("print('first')"),
+            nbformat.v4.new_code_cell("import sys; print('second', file=sys.stderr)"),
+            nbformat.v4.new_code_cell("print('third')"),
+        ]
+    )
+    nbformat.write(notebook, source)
+
+    process = papermill_cli([str(source), str(output), '--stdout-file', str(log), '--stderr-file', str(errors)])
+    assert process.wait() == 0
+    if shared:
+        assert log.read_text() == 'first\nsecond\nthird\n'
+    else:
+        assert log.read_text() == 'first\nthird\n'
+        assert errors.read_text() == 'second\n'

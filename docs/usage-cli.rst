@@ -68,7 +68,9 @@ options:
                                       configured logger.
 
       --stdout-file FILENAME          File to write notebook stdout output to.
-      --stderr-file FILENAME          File to write notebook stderr output to.
+      --stderr-file FILENAME          File to write notebook stderr output to. Use
+                                      the same path as --stdout-file to combine
+                                      both streams.
       --log-level [NOTSET|DEBUG|INFO|WARNING|ERROR|CRITICAL]
                                       Set log level
       --start-timeout, --start_timeout INTEGER

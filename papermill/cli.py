@@ -108,7 +108,7 @@ def print_papermill_version(ctx, param, value):
 @click.option(
     '--stderr-file',
     type=click.File(mode='w', encoding='utf-8'),
-    help="File to write notebook stderr output to.",
+    help="File to write notebook stderr output to. Use the same path as --stdout-file to combine both streams.",
 )
 @click.option(
     '--log-level',
@@ -230,6 +230,14 @@ def papermill(
 
     if help_notebook:
         sys.exit(display_notebook_help(click_ctx, notebook_path, parameters_final))
+
+    # Click opens each output lazily in write mode. Share the handle so the
+    # second stream doesn't truncate the first or overwrite it at a stale offset.
+    stdout_path = getattr(stdout_file, 'name', None)
+    stderr_path = getattr(stderr_file, 'name', None)
+    if isinstance(stdout_path, str) and isinstance(stderr_path, str):
+        if os.path.realpath(stdout_path) == os.path.realpath(stderr_path):
+            stderr_file = stdout_file
 
     try:
         execute_notebook(
