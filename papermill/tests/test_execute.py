@@ -124,6 +124,57 @@ class TestNotebookHelpers(unittest.TestCase):
             )
 
 
+class TestWidgetState(unittest.TestCase):
+    state_key = 'application/vnd.jupyter.widget-state+json'
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.source = Path(directory.name) / 'input.ipynb'
+        self.output = Path(directory.name) / 'output.ipynb'
+        self.nb = nbformat.v4.new_notebook()
+        self.nb.metadata.widgets = {self.state_key: {'state': {'old-model': {}}}}
+
+    def test_prepare_only_preserves_other_metadata_and_input(self):
+        self.nb.metadata.widgets['other'] = {'keep': True}
+        original = deepcopy(self.nb)
+        result = execute_notebook(self.nb, self.output, store_widget_state=False, prepare_only=True)
+        self.assertEqual(self.nb, original)
+        self.assertEqual(result.metadata.widgets, {'other': {'keep': True}})
+        self.assertNotIn('old-model', self.output.read_text())
+        self.assertIn('papermill', result.metadata)
+
+    @patch(f"{engines.__name__}.PapermillNotebookClient")
+    def test_no_stale_state_in_checkpoints(self, client):
+        nbformat.write(self.nb, self.source)
+        checkpoints = []
+        with patch(f"{engines.__name__}.write_ipynb", side_effect=lambda nb, _: checkpoints.append(deepcopy(nb))):
+            result = execute_notebook(self.source, self.output, store_widget_state=False)
+        self.assertIs(client.call_args.kwargs['store_widget_state'], False)
+        self.assertTrue(checkpoints)
+        for nb in [*checkpoints, result, nbformat.read(self.output, as_version=4)]:
+            self.assertNotIn('widgets', nb.metadata)
+            self.assertEqual(nb.metadata.papermill.input_path, str(self.source))
+        self.assertIn('old-model', self.source.read_text())
+
+    def test_widget_created_during_execution(self):
+        self.nb.metadata.clear()
+        self.nb.cells.append(
+            nbformat.v4.new_code_cell(
+                "import ipywidgets as widgets\nslider = widgets.IntSlider(value=42)\nprint(slider.value)"
+            )
+        )
+        nbformat.write(self.nb, self.source)
+        default = execute_notebook(self.source, self.output, progress_bar=False)
+        self.assertTrue(default.metadata.widgets[self.state_key]['state'])
+        result = execute_notebook(self.source, self.output, progress_bar=False, store_widget_state=False)
+        self.assertNotIn('widgets', result.metadata)
+        saved = nbformat.read(self.output, as_version=4)
+        self.assertNotIn('widgets', saved.metadata)
+        self.assertEqual(saved.cells[0].outputs[0].text, '42\n')
+        self.assertEqual(saved.cells[0].metadata.papermill.status, 'completed')
+
+
 class TestBrokenNotebook1(unittest.TestCase):
     def setUp(self):
         self.test_dir = tempfile.mkdtemp()

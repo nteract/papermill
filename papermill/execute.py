@@ -27,6 +27,7 @@ def execute_notebook(
     start_timeout=60,
     report_mode=False,
     cwd=None,
+    store_widget_state=None,
     **engine_kwargs,
 ):
     """Executes a single notebook locally.
@@ -61,6 +62,9 @@ def execute_notebook(
         Flag for whether or not to hide input.
     cwd : str or Path, optional
         Working directory to use when executing the notebook
+    store_widget_state : bool, optional
+        Keep the engine's default when unset. False removes saved widget
+        state from the input copy and disables its collection by nbclient.
     **kwargs
         Arbitrary keyword arguments to pass to the notebook engine
 
@@ -87,6 +91,16 @@ def execute_notebook(
             logger.info(f"Working directory: {get_pretty_path(cwd)}")
 
         nb = load_notebook_node(input_path)
+        metadata_input_path = input_path
+        if store_widget_state is not None:
+            engine_kwargs['store_widget_state'] = store_widget_state
+        if store_widget_state is False:
+            # The engine saves a checkpoint before executing the first cell.
+            # Disabling collection alone leaves the previous run's state there.
+            _remove_widget_state(nb)
+            if isinstance(input_path, nbformat.NotebookNode):
+                # Recording the entire source would embed the old state again.
+                metadata_input_path = get_pretty_path(input_path)
 
         # Parameterize the Notebook.
         if parameters:
@@ -104,7 +118,7 @@ def execute_notebook(
                 engine_name=engine_name,
             )
 
-        nb = prepare_notebook_metadata(nb, input_path, output_path, report_mode)
+        nb = prepare_notebook_metadata(nb, metadata_input_path, output_path, report_mode)
         # clear out any existing error markers from previous papermill runs
         nb = remove_error_markers(nb)
 
@@ -134,6 +148,16 @@ def execute_notebook(
         write_ipynb(nb, output_path)
 
         return nb
+
+
+def _remove_widget_state(nb):
+    """Drop Jupyter's saved widget models without changing other metadata."""
+    widgets = nb.metadata.get('widgets')
+    state_key = 'application/vnd.jupyter.widget-state+json'
+    if isinstance(widgets, dict) and state_key in widgets:
+        del widgets[state_key]
+        if not widgets:
+            del nb.metadata['widgets']
 
 
 def prepare_notebook_metadata(nb, input_path, output_path, report_mode=False):
