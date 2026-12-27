@@ -78,5 +78,8 @@ options:
 
       --report-mode / --no-report-mode
                                       Flag for hiding input.
+      --store-widget-state / --no-store-widget-state
+                                      Save Jupyter widget state in notebook
+                                      metadata (default: use the engine setting).
       --version                       Flag for displaying the version.
       -h, --help                      Show this message and exit.

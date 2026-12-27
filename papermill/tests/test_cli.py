@@ -88,6 +88,7 @@ class TestCLI(unittest.TestCase):
         start_timeout=60,
         execution_timeout=None,
         report_mode=False,
+        store_widget_state=None,
         cwd=None,
         stdout_file=None,
         stderr_file=None,
@@ -319,6 +320,13 @@ class TestCLI(unittest.TestCase):
     def test_no_report_mode(self, execute_patch):
         self.runner.invoke(papermill, self.default_args + ['--no-report-mode'])
         execute_patch.assert_called_with(**self.augment_execute_kwargs(report_mode=False))
+
+    @patch(f"{cli.__name__}.execute_notebook")
+    def test_store_widget_state(self, execute_patch):
+        for option, enabled in [('--store-widget-state', True), ('--no-store-widget-state', False)]:
+            result = self.runner.invoke(papermill, self.default_args + [option])
+            self.assertEqual(result.exit_code, 0, result.output)
+            execute_patch.assert_called_with(**self.augment_execute_kwargs(store_widget_state=enabled))
 
     @patch(f"{cli.__name__}.execute_notebook")
     def test_version(self, execute_patch):

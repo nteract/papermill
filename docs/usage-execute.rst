@@ -124,6 +124,31 @@ variable at the command-line. For example:
 
 A similar pattern may be needed for other types of remote storage accounts.
 
+Omitting saved widget state
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A map widget can embed a second copy of its dataset in the notebook's
+metadata. If you export the map separately and only need a record of the
+execution, you can omit this data from the output notebook.
+
+.. code-block:: python
+
+    import papermill as pm
+
+    pm.execute_notebook('map.ipynb', 'result.ipynb', store_widget_state=False)
+
+The equivalent command is
+``papermill map.ipynb result.ipynb --no-store-widget-state``.
+
+Papermill drops previously saved widget state from the working copy before
+the first checkpoint, including in ``--prepare-only`` mode. The default
+execution engine (nbclient) also skips collecting new widget state. Cell
+outputs and execution records are retained, but interactive widgets may no
+longer render when you reopen the notebook without a live kernel.
+
+Omit the option to keep the engine's default. If you use a custom engine,
+it must support ``store_widget_state`` to control collection during execution.
+
 Tracking the Execution with Cell Descriptions
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 If you want to keep track of the execution in a closer way, you can add cell descriptions to the notebook being executed that will be injected to the TQDM progress bar.

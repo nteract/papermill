@@ -130,6 +130,11 @@ def print_papermill_version(ctx, param, value):
 )
 @click.option('--report-mode/--no-report-mode', default=False, help="Flag for hiding input.")
 @click.option(
+    '--store-widget-state/--no-store-widget-state',
+    default=None,
+    help='Save Jupyter widget state in notebook metadata (default: use the engine setting).',
+)
+@click.option(
     '--version',
     is_flag=True,
     callback=print_papermill_version,
@@ -163,6 +168,7 @@ def papermill(
     start_timeout,
     execution_timeout,
     report_mode,
+    store_widget_state,
     stdout_file,
     stderr_file,
 ):
@@ -248,6 +254,7 @@ def papermill(
             stderr_file=stderr_file,
             start_timeout=start_timeout,
             report_mode=report_mode,
+            store_widget_state=store_widget_state,
             cwd=cwd,
             execution_timeout=execution_timeout,
         )
