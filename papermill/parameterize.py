@@ -1,3 +1,4 @@
+import math
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -54,6 +55,17 @@ def parameterize_path(path, parameters):
         return path.format(**parameters)
     except KeyError as key_error:
         raise PapermillMissingParameterException(f"Missing parameter {key_error}")
+
+
+def _parameter_metadata(value):
+    """Represent non-finite floats as strings in JSON metadata, as Jupyter does."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _parameter_metadata(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_parameter_metadata(item) for item in value]
+    return value
 
 
 def parameterize_notebook(
@@ -116,6 +128,6 @@ def parameterize_notebook(
         after = nb.cells
 
     nb.cells = before + [newcell] + after
-    nb.metadata.papermill['parameters'] = parameters
+    nb.metadata.papermill['parameters'] = _parameter_metadata(parameters)
 
     return nb
