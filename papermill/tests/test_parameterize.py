@@ -1,5 +1,8 @@
+import math
 import unittest
 from datetime import datetime
+
+import nbformat
 
 from ..exceptions import PapermillMissingParameterException
 from ..iorw import load_notebook_node
@@ -72,6 +75,22 @@ class TestNotebookParametrizing(unittest.TestCase):
 
         test_nb = parameterize_notebook(test_nb, {'msg': 'Hello'})
         self.assertEqual(self.count_nb_injected_parameter_cells(test_nb), 1)
+
+    def test_nonfinite_parameters_in_metadata(self):
+        nb = load_notebook_node(get_notebook_path("simple_execute.ipynb"))
+        values = [float('inf'), float('-inf'), 1.5, 'NaN', 'Infinity']
+        parameters = {'msg': float('nan'), 'nested': {'values': values}}
+
+        nb = parameterize_notebook(nb, parameters)
+
+        nbformat.writes(nb, allow_nan=False)
+        self.assertEqual(
+            nb.metadata.papermill.parameters,
+            {'msg': 'nan', 'nested': {'values': ['inf', '-inf', 1.5, 'NaN', 'Infinity']}},
+        )
+        self.assertIn("msg = float('nan')", nb.cells[1].source)
+        self.assertTrue(math.isnan(parameters['msg']))
+        self.assertEqual(parameters['nested']['values'][:2], [float('inf'), float('-inf')])
 
     def test_custom_comment(self):
         test_nb = load_notebook_node(get_notebook_path("simple_execute.ipynb"))
