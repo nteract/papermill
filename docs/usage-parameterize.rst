@@ -95,5 +95,5 @@ when executed with ``papermill note.ipynb -p a 9``, the output will be
 
 .. _`JupyterLab`: https://github.com/jupyterlab/jupyterlab
 .. _`Jupyter Notebook`: https://github.com/jupyter/notebook
-.. _`here`: https://ipython.org/ipython-doc/dev/notebook/nbformat.html#cell-metadata
+.. _`here`: https://nbformat.readthedocs.io/en/latest/format_description.html#cell-metadata
 .. _`jupyterlab-celltags`: https://github.com/jupyterlab/jupyterlab-celltags
