@@ -111,7 +111,7 @@ Run check manifest to ensure all files are accounted for in the repository.
 check-manifest
 ```
 
-This command read the `MANIFEST.in` file and explicitly specify the files to include in the source distribution. You can read more about how this works [here](https://docs.python.org/3/distutils/sourcedist.html).
+This command read the `MANIFEST.in` file and explicitly specify the files to include in the source distribution. You can read more about how this works [here](https://packaging.python.org/en/latest/guides/distributing-packages-using-setuptools/).
 
 ### Push Changes to Forked Repo
 
@@ -141,7 +141,7 @@ and ensure the remotes point to your GitHub. Don't work on the main branch!
 
 Follow [these](https://help.github.com/articles/creating-a-pull-request-from-a-fork/) instructions to create a pull request from a forked repository. If you are submitting a bug fix for a specific issue, ensure that you reference the issue in the pull request.
 
-There are good references to the [Git documentation](https://git-scm.com/doc) and [Git workflows](https://docs.scipy.org/doc/numpy/dev/gitwash/development_workflow.html) for more information if any of this is unfamiliar.
+There are good references to the [Git documentation](https://git-scm.com/doc) and [Git workflows](https://numpy.org/doc/stable/dev/development_workflow.html) for more information if any of this is unfamiliar.
 
 _Note: You might want to set a reference to the main repository to fetch/merge from there instead of your forked repository. You can do that using:_
 
